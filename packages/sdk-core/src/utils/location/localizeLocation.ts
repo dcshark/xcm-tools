@@ -16,6 +16,7 @@ import type { PolkadotApi } from '../../api'
 import { getParaId, getParaIdImpl } from '../../chains/config'
 import { RELAY_LOCATION } from '../../constants'
 import { getRelayChainOf, getRelayChainOfImpl } from '../chain'
+import { ETH_TESTNET_CHAIN_ID } from '../../constants'
 
 /**
  * This function localizes a location by removing the `Parachain` junction
@@ -42,9 +43,17 @@ const localizeLocationInner = <TCustomChain extends string = never>(
     location,
     'GlobalConsensus'
   )
-  const locationRelay = locationConsensus
-    ? Object.keys(locationConsensus)[0]?.toLowerCase()
-    : undefined
+  const locationConsensusKey = locationConsensus ? Object.keys(locationConsensus)[0] : undefined
+  const locationConsensusChainId = (
+    locationConsensus?.Ethereum as { chainId?: bigint | number } | undefined
+  )?.chainId
+  const isLocationOnEthereumTestnet =
+    locationConsensusKey === 'Ethereum' &&
+    locationConsensusChainId !== undefined &&
+    BigInt(locationConsensusChainId) === ETH_TESTNET_CHAIN_ID
+  const locationRelay = isLocationOnEthereumTestnet
+    ? 'ethereumtestnet'
+    : locationConsensusKey?.toLowerCase()
 
   const ecosystemDiffers = targetRelay && originRelay && originRelay !== targetRelay
 
