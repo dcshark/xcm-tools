@@ -11,7 +11,7 @@ describe('validateTransferOptions', () => {
   it('should throw error if both from and exchange are undefined', () => {
     const mockOptions = {
       evmSenderAddress: undefined,
-      sender: 'someAddress',
+      sender: '5FNDaod3wYTvg48s73H1zSB3gVoKNg2okr6UsbyTuLutTXFz',
       recipient: 'someRecipient',
       from: undefined,
       to: 'Astar',
@@ -23,7 +23,7 @@ describe('validateTransferOptions', () => {
   it('should throw error if to is defined but recipient is undefined', () => {
     const mockOptions = {
       evmSenderAddress: undefined,
-      sender: 'someAddress',
+      sender: '5FNDaod3wYTvg48s73H1zSB3gVoKNg2okr6UsbyTuLutTXFz',
       recipient: undefined,
       from: 'Polkadot',
       to: 'Astar',
@@ -53,7 +53,7 @@ describe('validateTransferOptions', () => {
     const invalidEvmAddress = '0x123-not-valid-address';
     const mockOptions = {
       evmSenderAddress: invalidEvmAddress,
-      sender: 'someAddress',
+      sender: '5FNDaod3wYTvg48s73H1zSB3gVoKNg2okr6UsbyTuLutTXFz',
       recipient: 'someRecipient',
       from: 'Polkadot',
       to: 'Astar',
@@ -128,3 +128,14 @@ describe('validateRoutedFeeAsset', () => {
     expect(() => validateRoutedFeeAsset({ feeAsset: undefined })).not.toThrow();
   });
 });
+
+  it('should throw InvalidAddressError for an invalid SS58 sender', () => {
+    const mockOptions = {
+      evmSenderAddress: undefined,
+      sender: 'not-a-valid-ss58-address',
+      recipient: '5FNDaod3wYTvg48s73H1zSB3gVoKNg2okr6UsbyTuLutTXFz',
+      from: 'Polkadot',
+      to: 'Astar',
+    }
+    expect(() => validateTransferOptions(mockOptions as any)).toThrow(InvalidAddressError)
+  })
