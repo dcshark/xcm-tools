@@ -104,7 +104,7 @@ export const validateEthereumAsset = <TApi, TRes, TSigner, TCustomChain extends 
 ) => {
   if (
     !asset ||
-    (!isTLocation(destination) && !isSnowbridge(origin, destination)) ||
+    isTLocation(destination) ||
     origin === 'Mythos'
   ) {
     return
